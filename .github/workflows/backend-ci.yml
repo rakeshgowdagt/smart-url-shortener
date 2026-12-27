@@ -51,3 +51,63 @@ jobs:
       run: cd backend && npm test
       env:
         NODE_ENV: test
+
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: [self-hosted, Windows, X64]
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Deploy with Docker Compose
+      shell: pwsh
+      run: |
+        docker compose --env-file 'C:\Users\la invitado\Projects\url-shortener\.env' up -d --build
+
+    - name: Verify backend health (with retries)
+      shell: pwsh
+      run: |
+        $maxAttempts = 30
+        $attempt = 0
+        while ($attempt -lt $maxAttempts) {
+          try {
+            $response = Invoke-WebRequest -Uri "http://localhost:5000/health" -Method Get -TimeoutSeconds 5 -ErrorAction Stop
+            if ($response.StatusCode -eq 200) {
+              Write-Host "Backend is healthy"
+              break
+            }
+          } catch {
+            # Silently retry on connection failure
+          }
+          $attempt++
+          Start-Sleep -Seconds 2
+        }
+        if ($attempt -eq $maxAttempts) {
+          Write-Error "Backend health check failed after $maxAttempts attempts"
+          exit 1
+        }
+
+    - name: Verify frontend health (with retries)
+      shell: pwsh
+      run: |
+        $maxAttempts = 30
+        $attempt = 0
+        while ($attempt -lt $maxAttempts) {
+          try {
+            $response = Invoke-WebRequest -Uri "http://localhost:3000" -Method Get -TimeoutSeconds 5 -ErrorAction Stop
+            if ($response.StatusCode -eq 200) {
+              Write-Host "Frontend is healthy"
+              break
+            }
+          } catch {
+            # Silently retry on connection failure
+          }
+          $attempt++
+          Start-Sleep -Seconds 2
+        }
+        if ($attempt -eq $maxAttempts) {
+          Write-Error "Frontend health check failed after $maxAttempts attempts"
+          exit 1
+        }
