@@ -43,7 +43,35 @@ global.cleanTestDatabase = async () => {
   await db.query('DELETE FROM urls');
 };
 
-// 6. Close pool after all tests
+// 6. Automatically initialize test table before all tests run
+beforeAll(async () => {
+  // Dual-layer safety check before executing DDL
+  if (process.env.POSTGRES_DB !== SAFE_TEST_DB) {
+    throw new Error('Safety guard: Cannot initialize schema on non-test database (env check failed)!');
+  }
+
+  const result = await db.query('SELECT current_database()');
+  const actualDb = result.rows[0].current_database;
+  if (actualDb !== SAFE_TEST_DB) {
+    throw new Error(
+      `Safety guard: Cannot initialize schema on non-test database! ` +
+      `Connected to "${actualDb}", expected "${SAFE_TEST_DB}".`
+    );
+  }
+
+  // Create table using exact project schema
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS urls (
+      id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      original_url text NOT NULL,
+      short_code varchar(10) NOT NULL UNIQUE,
+      click_count bigint NOT NULL DEFAULT 0 CHECK (click_count >= 0),
+      created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+});
+
+// 7. Close pool after all tests
 afterAll(async () => {
   await db.pool.end();
 });
