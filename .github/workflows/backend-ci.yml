@@ -73,7 +73,7 @@ jobs:
         $attempt = 0
         while ($attempt -lt $maxAttempts) {
           try {
-            $response = Invoke-WebRequest -Uri "http://localhost:5000/health" -Method Get -TimeoutSec 5 -ErrorAction Stop
+            $response = Invoke-WebRequest -Uri "http://localhost:5000/health" -Method Get -TimeoutSec 5 -UseBasicParsing -ErrorAction Stop
             if ($response.StatusCode -eq 200) {
               Write-Host "Backend is healthy"
               break
@@ -96,7 +96,7 @@ jobs:
         $attempt = 0
         while ($attempt -lt $maxAttempts) {
           try {
-            $response = Invoke-WebRequest -Uri "http://localhost:3000" -Method Get -TimeoutSec 5 -ErrorAction Stop
+            $response = Invoke-WebRequest -Uri "http://localhost:3000" -Method Get -TimeoutSec 5 -UseBasicParsing -ErrorAction Stop
             if ($response.StatusCode -eq 200) {
               Write-Host "Frontend is healthy"
               break
