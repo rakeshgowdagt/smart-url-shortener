@@ -1,4 +1,6 @@
-const API_BASE = 'http://localhost:5000/api';
+const API_BASE = import.meta.env.DEV
+  ? 'http://localhost:5000/api'
+  : '/api';
 
 /**
  * Safely parses a JSON response, returning null if parsing fails.
