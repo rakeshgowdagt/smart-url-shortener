@@ -64,7 +64,7 @@ jobs:
     - name: Deploy with Docker Compose
       shell: powershell
       run: |
-        docker compose --env-file 'C:\Users\la invitado\Projects\url-shortener\.env' up -d --build
+        docker compose --project-name url-shortener --env-file 'C:\Users\la invitado\Projects\url-shortener\.env' up -d --build
 
     - name: Verify backend health (with retries)
       shell: powershell
