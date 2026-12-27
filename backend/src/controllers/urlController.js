@@ -1,5 +1,6 @@
 const { nanoid, customAlphabet } = require('nanoid');
 const db = require('../config/db');
+const { urlRedirectsTotal } = require('../metrics');
 
 // Generate 6-char alphanumeric code
 const alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
@@ -62,6 +63,7 @@ const redirectUrl = async (req, res) => {
       return res.status(404).json({ error: 'Short code not found' });
     }
 
+    urlRedirectsTotal.inc();
     res.redirect(302, result.rows[0].original_url);
   } catch (err) {
     console.error('Database error during redirect:', err);
