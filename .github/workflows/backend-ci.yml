@@ -62,18 +62,18 @@ jobs:
     - uses: actions/checkout@v4
 
     - name: Deploy with Docker Compose
-      shell: pwsh
+      shell: powershell
       run: |
         docker compose --env-file 'C:\Users\la invitado\Projects\url-shortener\.env' up -d --build
 
     - name: Verify backend health (with retries)
-      shell: pwsh
+      shell: powershell
       run: |
         $maxAttempts = 30
         $attempt = 0
         while ($attempt -lt $maxAttempts) {
           try {
-            $response = Invoke-WebRequest -Uri "http://localhost:5000/health" -Method Get -TimeoutSeconds 5 -ErrorAction Stop
+            $response = Invoke-WebRequest -Uri "http://localhost:5000/health" -Method Get -TimeoutSec 5 -ErrorAction Stop
             if ($response.StatusCode -eq 200) {
               Write-Host "Backend is healthy"
               break
@@ -90,13 +90,13 @@ jobs:
         }
 
     - name: Verify frontend health (with retries)
-      shell: pwsh
+      shell: powershell
       run: |
         $maxAttempts = 30
         $attempt = 0
         while ($attempt -lt $maxAttempts) {
           try {
-            $response = Invoke-WebRequest -Uri "http://localhost:3000" -Method Get -TimeoutSeconds 5 -ErrorAction Stop
+            $response = Invoke-WebRequest -Uri "http://localhost:3000" -Method Get -TimeoutSec 5 -ErrorAction Stop
             if ($response.StatusCode -eq 200) {
               Write-Host "Frontend is healthy"
               break
