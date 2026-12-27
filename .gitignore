@@ -1,0 +1,14 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# OS files
+Thumbs.db
+Desktop.ini
+
+# Node / dependencies
+node_modules/
+dist/
+build/
+.DS_Store
